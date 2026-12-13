@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TENURE CRM — Lead Intake, Job Conversion &amp; Install Sheet</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --accent: #0f4c81;
+      --accent-hover: #0b3860;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #e5e7eb; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .status-msg {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      display: none;
+      font-size: 0.92rem;
+    }
+    .status-msg.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .status-msg.err { display: block; background: var(--err-bg); color: var(--err-text); }
+
+    #printSheet { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print, form, .topbar .btn { display: none !important; }
+      #printSheet { display: block; }
+      .card { border: 1px solid #888; border-radius: 6px; padding: 14px; margin-bottom: 12px; break-inside: avoid; }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      .print-table th, .print-table td {
+        border: 1px solid #888;
+        padding: 7px 9px;
+        text-align: left;
+        vertical-align: top;
+        font-size: 0.9rem;
+      }
+      .print-table th { width: 28%; background: #f3f4f6; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Lead Intake, Job Conversion &amp; Install Spec Form</h1>
+        <p class="subtitle">Logs/converts leads to Jobs Pipeline &amp; Work Orders and generates a print-ready install sheet.</p>
+      </div>
+      <button type="button" class="btn" id="printBtn">Print Install Sheet</button>
+    </div>
+
+    <form id="crmForm">
+      <div class="card">
+        <h2>1. Lead / Job &amp; Result Routing</h2>
+        <div class="grid-4">
+          <div>
+            <label for="jobId">Job ID (Optional)</label>
+            <input id="jobId" name="jobId" type="text" placeholder="e.g., TBS-26-1001" />
+          </div>
+          <div>
+            <label for="pipelineStage">Pipeline Stage</label>
+            <select id="pipelineStage" name="pipelineStage">
+              <option value="New Lead">New Lead</option>
+              <option value="Appt Scheduled">Appt Scheduled</option>
+              <option value="Proposal Sent">Proposal Sent</option>
+              <option value="Sold / Deposit Paid">Sold / Deposit Paid</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Lost">Lost</option>
+            </select>
+          </div>
+          <div>
+            <label for="leadResult">Lead Result</label>
+            <select id="leadResult" name="leadResult">
+              <option value="Open / Active">Open / Active</option>
+              <option value="Sold">Sold</option>
+              <option value="Rejected / Lost">Rejected / Lost</option>
+              <option value="No-Show / Unqualified">No-Show / Unqualified</option>
+            </select>
+          </div>
+          <div>
+            <label for="rejectReason">Reject / Loss Reason</label>
+            <select id="rejectReason" name="rejectReason">
+              <option value="">— None —</option>
+              <option value="Price / Budget">Price / Budget</option>
+              <option value="Competitor">Competitor</option>
+              <option value="Timing">Timing</option>
+              <option value="Out of Area / Scope">Out of Area / Scope</option>
+              <option value="Unresponsive / No-Show">Unresponsive / No-Show</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div>
+            <label for="homeownerName">Homeowner Name *</label>
+            <input id="homeownerName" name="homeownerName" type="text" required />
+          </div>
+          <div>
+            <label for="city">City / Municipality *</label>
+            <select id="city" name="city" required>
+              <option value="">Select city...</option>
+              <option value="Sarasota">Sarasota</option>
+              <option value="Venice">Venice</option>
+              <option value="Lakewood Ranch">Lakewood Ranch</option>
+              <option value="North Port">North Port</option>
+              <option value="Bradenton">Bradenton</option>
+              <option value="Port Charlotte">Port Charlotte</option>
+            </select>
+          </div>
+          <div>
+            <label for="zipCode">ZIP Code</label>
+            <input id="zipCode" name="zipCode" type="text" maxlength="10" placeholder="e.g., 34236" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div>
+            <label for="phone">Phone *</label>
+            <input id="phone" name="phone" type="tel" required />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" />
+          </div>
+          <div>
+            <label for="leadSource">Lead Source</label>
+            <select id="leadSource" name="leadSource">
+              <option value="Website">Website</option>
+              <option value="Google">Google</option>
+              <option value="VA HISA Referral">VA HISA Referral</option>
+              <option value="Word of Mouth">Word of Mouth</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Yard Sign">Yard Sign</option>
+              <option value="Home Show">Home Show</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div>
+            <label for="address">Street Address</label>
+            <input id="address" name="address" type="text" />
+          </div>
+          <div>
+            <label for="salesRep">Sales Rep</label>
+            <select id="salesRep" name="salesRep">
+              <option value="">— Select —</option>
+              <option value="Steve Brown">Steve Brown</option>
+              <option value="Jake Clark">Jake Clark</option>
+            </select>
+          </div>
+          <div>
+            <label for="apptDate">Appointment Date</label>
+            <input id="apptDate" name="apptDate" type="date" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Customer Want, System Tier &amp; Quote</h2>
+        <div class="grid-4">
+          <div>
+            <label for="systemPackage">System Package</label>
+            <select id="systemPackage" name="systemPackage">
+              <option value="">— Select Tier —</option>
+              <option value="ESSENTIAL">ESSENTIAL</option>
+              <option value="SIGNATURE">SIGNATURE</option>
+              <option value="RESERVE ARCHITECTURAL">RESERVE ARCHITECTURAL</option>
+            </select>
+          </div>
+          <div>
+            <label for="proposalSent">Proposal Sent?</label>
+            <select id="proposalSent" name="proposalSent">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div>
+            <label for="quotedPrice">Offered / Quoted Price ($)</label>
+            <input id="quotedPrice" name="quotedPrice" type="number" step="0.01" min="0" />
+          </div>
+          <div>
+            <label for="depositCollected">Deposit / Collected ($)</label>
+            <input id="depositCollected" name="depositCollected" type="number" step="0.01" min="0" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="customerWant">Customer Want &amp; Commentary</label>
+          <textarea id="customerWant" name="customerWant" placeholder="Customer goals, tub-to-shower or walk-in needs, accessibility/HISA notes, or hold/loss context..."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. In-Home Dimensions, Component Locations &amp; Install Specs</h2>
+        <div class="grid-3">
+          <div>
+            <label for="widthIn">Width (in)</label>
+            <input id="widthIn" name="widthIn" type="number" step="0.25" min="0" placeholder="e.g., 60" />
+          </div>
+          <div>
+            <label for="depthIn">Depth (in)</label>
+            <input id="depthIn" name="depthIn" type="number" step="0.25" min="0" placeholder="e.g., 36" />
+          </div>
+          <div>
+            <label for="heightIn">Height (in)</label>
+            <input id="heightIn" name="heightIn" type="number" step="0.25" min="0" placeholder="e.g., 96" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div>
+            <label for="componentSpecs">Wall / Base / Glass / Valve / Trim Specs</label>
+            <input id="componentSpecs" name="componentSpecs" type="text" placeholder="e.g., Monterey 1/4&quot;, SMFSL base, Teutonic 10mm barn door, Brushed Stainless" />
+          </div>
+          <div>
+            <label for="plumbingNotes">Plumbing, Valve &amp; Access Notes</label>
+            <input id="plumbingNotes" name="plumbingNotes" type="text" placeholder="Drain location, valve rough-in height, access panel, shutoff" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="componentLocations">Exact Component Locations &amp; Placement</label>
+          <textarea id="componentLocations" name="componentLocations" placeholder="Specify exact wall/side placement for valve, shower head/handshower, recessed niche/pod, grab bars, blocking, and door swing/track..."></textarea>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div>
+            <label for="installStartDate">Install Start Date</label>
+            <input id="installStartDate" name="installStartDate" type="date" />
+          </div>
+          <div>
+            <label for="fieldLead">Field Lead</label>
+            <input id="fieldLead" name="fieldLead" type="text" />
+          </div>
+          <div>
+            <label for="crewInstaller">Crew / Installer</label>
+            <input id="crewInstaller" name="crewInstaller" type="text" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="installerNotes">Installer / Crew Instructions</label>
+          <textarea id="installerNotes" name="installerNotes" placeholder="Floor protection, Concrobium® cavity treatment, special site prep or warnings..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="reset" class="btn">Clear</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">Save to CRM</button>
+        </div>
+        <div id="statusMsg" class="status-msg" role="status"></div>
+      </div>
+    </form>
+
+    <div id="printSheet">
+      <div class="card">
+        <h2>TENURE CRM — Installation Work Sheet</h2>
+        <table class="print-table" id="printTableBody"></table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+    const form = document.getElementById('crmForm');
+    const statusMsg = document.getElementById('statusMsg');
+    const submitBtn = document.getElementById('submitBtn');
+    const printBtn = document.getElementById('printBtn');
+
+    function getFormData() {
+      const fd = new FormData(form);
+      const obj = {};
+      for (const [k, v] of fd.entries()) {
+        obj[k] = typeof v === 'string' ? v.trim() : v;
+      }
+      return obj;
+    }
+
+    function buildPrintSheet(data) {
+      const dims = [data.widthIn, data.depthIn, data.heightIn]
+        .map(v => (v ? `${v}"` : '—'))
+        .join(' W × ')
+        .replace('— W × — W × —', '—');
+      const rows = [
+        ['Job ID', data.jobId || 'Auto-assigned on CRM'],
+        ['Pipeline Stage / Result', `${data.pipelineStage} / ${data.leadResult}${data.rejectReason ? ' (' + data.rejectReason + ')' : ''}`],
+        ['Homeowner Name', data.homeownerName],
+        ['Phone / Email', [data.phone, data.email].filter(Boolean).join(' · ')],
+        ['Address / City / ZIP', [data.address, data.city, data.zipCode].filter(Boolean).join(', ')],
+        ['Lead Source / Sales Rep', [data.leadSource, data.salesRep].filter(Boolean).join(' · ')],
+        ['System Package', data.systemPackage],
+        ['Quoted / Deposit', [
+          data.quotedPrice ? `Quote: $${Number(data.quotedPrice).toLocaleString()}` : '',
+          data.depositCollected ? `Deposit: $${Number(data.depositCollected).toLocaleString()}` : ''
+        ].filter(Boolean).join(' · ')],
+        ['Customer Want / Notes', data.customerWant],
+        ['Rough Dimensions (W×D×H)', dims],
+        ['Component / Material Specs', data.componentSpecs],
+        ['Component Locations', data.componentLocations],
+        ['Plumbing / Access Notes', data.plumbingNotes],
+        ['Install Start / Field Lead / Crew', [data.installStartDate, data.fieldLead, data.crewInstaller].filter(Boolean).join(' · ')],
+        ['Installer Crew Notes', data.installerNotes]
+      ];
+      const tbody = document.getElementById('printTableBody');
+      tbody.innerHTML = rows
+        .map(([label, val]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(val || '—').replace(/\n/g, '<br>')}</td></tr>`)
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    printBtn.addEventListener('click', () => {
+      buildPrintSheet(getFormData());
+      window.print();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = getFormData();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+      statusMsg.className = 'status-msg';
+      statusMsg.style.display = 'none';
+
+      try {
+        await fetch(WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        buildPrintSheet(payload);
+        statusMsg.className = 'status-msg ok';
+        statusMsg.textContent = 'Sent to CRM. Click "Print Install Sheet" above whenever you want a crew copy.';
+        statusMsg.style.display = 'block';
+      } catch (err) {
+        statusMsg.className = 'status-msg err';
+        statusMsg.textContent = 'Error saving to CRM: ' + err.message;
+        statusMsg.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Save to CRM';
+      }
+    });
+  </script>
+</body>
+</html>
